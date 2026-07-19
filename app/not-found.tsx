@@ -1,4 +1,23 @@
 import css from './Home.module.css';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "404 - Page not found | NoteHub",
+  description: "This page does not exist or has been removed.",
+  openGraph: {
+      title: `404 - Page not found | NoteHub`,
+      description: "This page does not exist or has been removed.",
+      url: `https://notehub.com`,
+      images: [
+        {
+          url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',
+          width: 1200,
+          height: 630,
+          alt: "NoteHub",
+        },
+      ],
+    },
+};
 
 const NotFound = () => {
   return (
