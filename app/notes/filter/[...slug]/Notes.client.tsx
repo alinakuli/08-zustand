@@ -10,7 +10,7 @@ import Pagination from '@/components/Pagination/Pagination';
 import NoteList from '@/components/NoteList/NoteList';
 import { fetchNotes } from '@/lib/api';
 
-import css from './/NotesPage.module.css';
+import css from './NotesPage.module.css';
 import Link from 'next/link';
 
 type Props = {
