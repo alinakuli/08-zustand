@@ -56,7 +56,6 @@ const { mutate } = useMutation({
   
   const handleSubmit = async (formData: FormData) => {
     const values = Object.fromEntries(formData) as CreateNoteInput;
-    mutate(values);
 
     try {
       await Schema.validate(values, { abortEarly: false });
@@ -73,6 +72,7 @@ const { mutate } = useMutation({
         setErrors(fieldErrors);
       }
     }
+
   };
 
   return (
