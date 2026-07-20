@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
     openGraph: {
       title: `Note: ${note.title}`,
       description: `${note.content.slice(0, 30)}`,
-      url: `https://notehub.com/notes/${id}`,
+      url: `https://08-zustand-kappa-gold.vercel.app/notes/${id}`,
       images: [
         {
           url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',

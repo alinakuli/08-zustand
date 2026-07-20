@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
     openGraph: {
       title: `Notes - ${tag || 'All Tags'}`,
       description: `Browse notes tagged with ${tag || 'all tags'}. Notehub allows you to view and filter notes based on specific tags for better organization.`,
-      url: `https://notehub.com/${tag || 'all'}`,
+      url: `https://08-zustand-kappa-gold.vercel.app/notes/filter/${tag || 'all'}`,
       images: [
         {
           url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',
