@@ -1,8 +1,6 @@
 'use client';
-
-import toast, { Toaster } from 'react-hot-toast';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
 import SearchBox from '@/components/SearchBox/SearchBox';
@@ -21,11 +19,10 @@ export default function Notes({ tag }: Props) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, isSuccess } = useQuery({
+  const { data } = useQuery({
     queryKey: ['notes', search, page, tag],
     queryFn: () => fetchNotes(search, page, tag),
     placeholderData: keepPreviousData,
-    refetchOnMount: false,
   });
 
   const updateSearchQuery = useDebouncedCallback((value: string) => {
@@ -35,20 +32,6 @@ export default function Notes({ tag }: Props) {
 
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 0;
-
-  useEffect(() => {
-  if (isLoading) toast('Loading notes...', { id: 'notes-loading' });
-}, [isLoading]);
-
-useEffect(() => {
-  if (isError) toast.error('Error fetching notes.', { id: 'notes-error' });
-}, [isError]);
-
-useEffect(() => {
-  if (isSuccess && notes.length === 0) {
-    toast('No notes found for your request.', { id: 'notes-empty' });
-  }
-}, [isSuccess, notes.length]);
 
   return (
     <div className={css.app}>
@@ -75,7 +58,6 @@ useEffect(() => {
 
       {notes.length > 0 && <NoteList notes={notes} />}
 
-      <Toaster />
     </div>
   );
 }
