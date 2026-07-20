@@ -79,7 +79,7 @@ const { mutate } = useMutation({
     <form className={css.form} action={handleSubmit}>
   <div className={css.formGroup}>
     <label htmlFor="title">Title</label>
-        <input id="title" type="text" name="title" className={css.input} defaultValue={draft?.title} onChange={handleChange} />
+        <input id="title" type="text" name="title" className={css.input} value={draft?.title} onChange={handleChange} />
         {errors.title && <span className={css.error}>{errors.title}</span>}
   </div>
 
@@ -90,14 +90,14 @@ const { mutate } = useMutation({
       name="content"
       rows={8}
           className={css.textarea}
-          defaultValue={draft?.content} onChange={handleChange}
+          value={draft?.content} onChange={handleChange}
         />
         {errors.content && <span className={css.error}>{errors.content}</span>}
   </div>
 
   <div className={css.formGroup}>
     <label htmlFor="tag">Tag</label>
-    <select id="tag" name="tag" className={css.select} defaultValue={draft?.tag} onChange={handleChange}>
+    <select id="tag" name="tag" className={css.select} value={draft?.tag} onChange={handleChange}>
       <option value="Todo">Todo</option>
       <option value="Work">Work</option>
       <option value="Personal">Personal</option>
