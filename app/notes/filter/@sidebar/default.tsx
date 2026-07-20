@@ -5,6 +5,7 @@ export default async function SidebarNotes() {
 const tags = ['Todo', 'Work', 'Personal', 'Meeting', 'Shopping'];
   
   return (
+    <>
     <ul className={css.menuList}>
   <li className={css.menuItem}>
     <Link href={`/notes/filter/all` } className={css.menuLink}>All notes</Link>
@@ -17,6 +18,7 @@ const tags = ['Todo', 'Work', 'Personal', 'Meeting', 'Shopping'];
     </li>
   ))}
 </ul>
+      </>
 
   );
 }

@@ -1,18 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import css from './NoteForm.module.css';
-import { ErrorMessage, useFormik, FormikProvider } from 'formik';
 import type { CreateNoteInput } from '../../types/note.ts';
 import * as Yup from "yup";
 import { createNote } from '@/lib/api';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient  } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useNoteDraftStore } from '@/lib/store/noteStore';
 
-interface NoteFormProps {
-  onClose: () => void;
-}
+export default function NoteForm() {
+  const router = useRouter();
+  const handleCancel = () => router.push('/notes/filter/all');
+  const { draft, setDraft, clearDraft } = useNoteDraftStore();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const queryClient = useQueryClient();
 
-export default function NoteForm(props: NoteFormProps) {
-  const { onClose } = props;
+
+  const handleChange = (
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
+    setDraft({
+      ...draft,
+      [event.target.name]: event.target.value,
+    });
+  };
 
   const Schema = Yup.object().shape({
     title: Yup.string()
@@ -28,47 +42,45 @@ export default function NoteForm(props: NoteFormProps) {
     )
     .required("Tag is required"),
   });
+
   
-  const queryClient = useQueryClient();
 
-const mutation = useMutation({
-  mutationFn: createNote,
+const { mutate } = useMutation({
+    mutationFn: createNote,
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['notes'] });
-  },
-});
-
-
-
-  const formik = useFormik<CreateNoteInput>({
-    initialValues: {
-      title: '',
-      content: '',
-      tag: "Todo",
+      queryClient.invalidateQueries({ queryKey: ['notes'] });
+      clearDraft();
+      router.push('/notes/filter/all');
     },
-    validationSchema: Schema,
-  onSubmit: async (values, { resetForm }) => {
-  try {
-    await mutation.mutateAsync(values);
-    resetForm();
-    onClose();
-  } catch (error) {
-    console.error(error);
-  }
-},
-  });
+});
+  
+  const handleSubmit = async (formData: FormData) => {
+    const values = Object.fromEntries(formData) as CreateNoteInput;
+    mutate(values);
+
+    try {
+      await Schema.validate(values, { abortEarly: false });
+      setErrors({});
+      mutate(values);
+    } catch (err) {
+      if (err instanceof Yup.ValidationError) {
+        const fieldErrors: Record<string, string> = {};
+        err.inner.forEach((e) => {
+          if (e.path && !fieldErrors[e.path]) {
+            fieldErrors[e.path] = e.message;
+          }
+        });
+        setErrors(fieldErrors);
+      }
+    }
+  };
 
   return (
-    <FormikProvider value={formik}>
-    <form className={css.form} onSubmit={formik.handleSubmit}>
+    <form className={css.form} action={handleSubmit}>
   <div className={css.formGroup}>
     <label htmlFor="title">Title</label>
-    <input id="title" type="text" name="title" className={css.input} value={formik.values.title} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-    <ErrorMessage
-  name="title"
-  component="div"
-  className={css.error}
-/>
+        <input id="title" type="text" name="title" className={css.input} defaultValue={draft?.title} onChange={handleChange} />
+        {errors.title && <span className={css.error}>{errors.title}</span>}
   </div>
 
   <div className={css.formGroup}>
@@ -77,46 +89,35 @@ const mutation = useMutation({
       id="content"
       name="content"
       rows={8}
-      className={css.textarea}
-      value={formik.values.content}
-      onChange={formik.handleChange}
-    />
-    <ErrorMessage
-  name="content"
-  component="div"
-  className={css.error}
-/>
+          className={css.textarea}
+          defaultValue={draft?.content} onChange={handleChange}
+        />
+        {errors.content && <span className={css.error}>{errors.content}</span>}
   </div>
 
   <div className={css.formGroup}>
     <label htmlFor="tag">Tag</label>
-    <select id="tag" name="tag" className={css.select} value={formik.values.tag} onChange={formik.handleChange}>
+    <select id="tag" name="tag" className={css.select} defaultValue={draft?.tag} onChange={handleChange}>
       <option value="Todo">Todo</option>
       <option value="Work">Work</option>
       <option value="Personal">Personal</option>
       <option value="Meeting">Meeting</option>
       <option value="Shopping">Shopping</option>
-    </select>
-    <ErrorMessage
-  name="tag"
-  component="div"
-  className={css.error}
-/>
+        </select>
+        {errors.tag && <span className={css.error}>{errors.tag}</span>}
   </div>
 
   <div className={css.actions}>
-    <button type="button" className={css.cancelButton} onClick={onClose}>
+    <button type="button" className={css.cancelButton} onClick={handleCancel}>
       Cancel
     </button>
     <button
             type="submit"
             className={css.submitButton}
-            disabled={formik.isSubmitting}
     >
       Create note
     </button>
   </div>
       </form>
-      </FormikProvider>
   );
 }

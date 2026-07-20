@@ -7,12 +7,11 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import SearchBox from '@/components/SearchBox/SearchBox';
 import Pagination from '@/components/Pagination/Pagination';
-import Modal from '@/components/Modal/Modal';
-import NoteForm from '@/components/NoteForm/NoteForm';
 import NoteList from '@/components/NoteList/NoteList';
 import { fetchNotes } from '@/lib/api';
 
 import css from './/NotesPage.module.css';
+import Link from 'next/link';
 
 type Props = {
   tag?: string;
@@ -21,7 +20,6 @@ type Props = {
 export default function Notes({ tag }: Props) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data, isLoading, isError, isSuccess } = useQuery({
     queryKey: ['notes', search, page, tag],
@@ -73,17 +71,10 @@ useEffect(() => {
             previousLabel="←"
           />
         )}
-
-        <button className={css.button} onClick={() => setIsModalOpen(true)}>
+        <Link href="/notes/action/create" className={css.button}>
           Create note +
-        </button>
+        </Link>
       </header>
-
-      {isModalOpen && (
-  <Modal onClose={() => setIsModalOpen(false)}>
-    <NoteForm onClose={() => setIsModalOpen(false)} />
-  </Modal>
-)}
 
       {notes.length > 0 && <NoteList notes={notes} />}
 
